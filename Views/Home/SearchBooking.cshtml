@@ -1,0 +1,170 @@
+@model BusSeatBooking.Models.BookingSearchViewModel
+@{
+    ViewData["Title"] = "Find My Booking";
+    Layout = "_Layout";
+}
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+
+<!-- BANNER -->
+<div style="background:linear-gradient(135deg,rgba(10,30,60,0.88),rgba(39,174,96,0.72)),url('https://images.unsplash.com/photo-1464219789935-c2d9d9aba644?w=1400&auto=format&fit=crop') center/cover no-repeat;padding:48px 0;color:#fff;">
+    <div class="container text-center">
+        <div style="font-size:2.5rem;">🔍</div>
+        <h2 class="fw-bold mt-2">Find My Booking</h2>
+        <p class="opacity-75 mb-0">Enter your Booking ID or Phone Number to look up your reservation</p>
+    </div>
+</div>
+
+<section class="container py-5">
+    <div class="row justify-content-center g-4">
+
+        <!-- SEARCH FORM -->
+        <div class="col-12 col-md-5">
+            <div class="card border-0 shadow-sm p-4" style="border-radius:16px;">
+                <h5 class="fw-bold mb-4" style="color:#1a3a5c;"><i class="fa-solid fa-magnifying-glass me-2 text-success"></i>Search Booking</h5>
+
+                <form method="post" asp-action="SearchBooking">
+                    @Html.AntiForgeryToken()
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Booking ID</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="fa-solid fa-hashtag text-primary"></i></span>
+                            <input name="BookingId" type="text" class="form-control" value="@Model.BookingId" placeholder="e.g. 42" />
+                        </div>
+                    </div>
+                    <div class="text-center text-muted mb-3">— or —</div>
+                    <div class="mb-4">
+                        <label class="form-label fw-semibold">Phone Number</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="fa-solid fa-phone text-success"></i></span>
+                            <input name="PhoneNumber" type="text" class="form-control" value="@Model.PhoneNumber" placeholder="+94771234567" />
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-success w-100 fw-bold">
+                        <i class="fa-solid fa-magnifying-glass me-2"></i>Search
+                    </button>
+                </form>
+
+                @if (Model.ErrorMessage != null)
+                {
+                    <div class="alert alert-warning mt-3 rounded-3">
+                        <i class="fa-solid fa-triangle-exclamation me-2"></i>@Model.ErrorMessage
+                    </div>
+                }
+            </div>
+
+            <!-- Tips card -->
+            <div class="card border-0 mt-3 p-3" style="background:#f0f4ff;border-radius:12px;">
+                <h6 class="fw-bold mb-2" style="color:#1a3a5c;"><i class="fa-solid fa-lightbulb me-2 text-warning"></i>Tips</h6>
+                <ul class="small text-muted mb-0 ps-3">
+                    <li>Your Booking ID was shown on the confirmation page</li>
+                    <li>Use the same phone number you booked with</li>
+                    <li>Check your email for the confirmation message</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- RESULT -->
+        @if (Model.Result != null)
+        {
+            var b = Model.Result;
+            <div class="col-12 col-md-6">
+                <div class="card border-0 shadow" style="border-radius:16px;overflow:hidden;">
+                    <img src="https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?w=700&auto=format&fit=crop"
+                         style="width:100%;height:120px;object-fit:cover;" alt="Route" />
+                    <div class="card-body p-4">
+                        <div class="d-flex justify-content-between align-items-start mb-3">
+                            <div>
+                                <h5 class="fw-bold mb-0" style="color:#1a3a5c;">@b.Route</h5>
+                                <small class="text-muted">@b.TravelDate.ToString("dddd, dd MMM yyyy")</small>
+                            </div>
+                            @if (b.Status == "Cancelled")
+                            {
+                                <span class="badge bg-danger px-3 py-2">Cancelled</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-success px-3 py-2">Active</span>
+                            }
+                        </div>
+
+                        <div class="row g-2 mb-3">
+                            <div class="col-6">
+                                <div class="p-2 rounded-3 text-center" style="background:#f0f4ff;">
+                                    <div class="small text-muted">Booking ID</div>
+                                    <div class="fw-bold">#@b.Id</div>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="p-2 rounded-3 text-center" style="background:#f0fff4;">
+                                    <div class="small text-muted">Seat</div>
+                                    <div class="fw-bold fs-5 text-success">@b.SeatNumber</div>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="p-2 rounded-3" style="background:#f8f9fa;">
+                                    <div class="small text-muted">Passenger</div>
+                                    <div class="fw-semibold small">@b.PassengerName</div>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="p-2 rounded-3" style="background:#f8f9fa;">
+                                    <div class="small text-muted">Phone</div>
+                                    <div class="fw-semibold small">@b.PhoneNumber</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="d-flex gap-2 flex-wrap">
+                            <a asp-controller="Home" asp-action="BookingConfirmed" asp-route-id="@b.Id"
+                               class="btn btn-success btn-sm flex-grow-1">
+                                <i class="fa-solid fa-ticket me-1"></i>View Full Ticket
+                            </a>
+                            @if (b.Status != "Cancelled")
+                            {
+                                <button class="btn btn-outline-danger btn-sm" data-bs-toggle="modal" data-bs-target="#cancelModal">
+                                    <i class="fa-solid fa-xmark me-1"></i>Cancel
+                                </button>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            @if (b.Status != "Cancelled")
+            {
+                <div class="modal fade" id="cancelModal" tabindex="-1" aria-hidden="true">
+                    <div class="modal-dialog modal-dialog-centered">
+                        <div class="modal-content border-0 shadow">
+                            <div class="modal-header border-0">
+                                <h5 class="modal-title fw-bold">Cancel Booking #@b.Id</h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                            </div>
+                            <div class="modal-body">
+                                <p class="text-muted">Enter your phone number to confirm cancellation.</p>
+                                <form method="post" asp-controller="Home" asp-action="CancelBooking">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="id" value="@b.Id" />
+                                    <div class="mb-3">
+                                        <label class="form-label">Phone Number</label>
+                                        <input type="text" name="phoneNumber" class="form-control" required />
+                                    </div>
+                                    <button type="submit" class="btn btn-danger w-100">Confirm Cancellation</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        }
+        else
+        {
+            <!-- Placeholder when no search yet -->
+            <div class="col-12 col-md-6 d-none d-md-block">
+                <img src="https://images.unsplash.com/photo-1570125909232-eb263c188f7e?w=700&auto=format&fit=crop"
+                     class="rounded-4 w-100 shadow-sm" style="height:380px;object-fit:cover;" alt="Bus" />
+            </div>
+        }
+
+    </div>
+</section>

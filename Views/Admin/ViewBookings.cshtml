@@ -1,0 +1,128 @@
+@model IEnumerable<BusSeatBooking.Models.Booking>
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "All Bookings";
+    var active    = Model?.Count(b => b.Status == "Active")    ?? 0;
+    var cancelled = Model?.Count(b => b.Status == "Cancelled") ?? 0;
+}
+
+<!-- MINI STATS -->
+<div class="row g-3 mb-4">
+    <div class="col-6 col-md-3">
+        <div class="stat-card green">
+            <div class="stat-icon" style="background:#dcfce7;"><i class="fa-solid fa-ticket" style="color:#16a34a;"></i></div>
+            <div class="stat-num" style="color:#16a34a;">@(Model?.Count() ?? 0)</div>
+            <div class="stat-label">Total Bookings</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="stat-card blue">
+            <div class="stat-icon" style="background:#dbeafe;"><i class="fa-solid fa-circle-check" style="color:#2563eb;"></i></div>
+            <div class="stat-num" style="color:#2563eb;">@active</div>
+            <div class="stat-label">Active</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="stat-card red">
+            <div class="stat-icon" style="background:#fee2e2;"><i class="fa-solid fa-xmark" style="color:#dc2626;"></i></div>
+            <div class="stat-num" style="color:#dc2626;">@cancelled</div>
+            <div class="stat-label">Cancelled</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="stat-card orange">
+            <div class="stat-icon" style="background:#fef3c7;"><i class="fa-solid fa-percent" style="color:#d97706;"></i></div>
+            <div class="stat-num" style="color:#d97706;">@((Model?.Count() ?? 0) > 0 ? $"{(active * 100 / Model!.Count())}%" : "0%")</div>
+            <div class="stat-label">Success Rate</div>
+        </div>
+    </div>
+</div>
+
+<!-- TABLE CARD -->
+<div class="chart-card">
+    <div class="chart-header mb-0" style="padding:20px 20px 16px;">
+        <div>
+            <div class="chart-title">All Bookings</div>
+            <div class="chart-sub">Complete booking history</div>
+        </div>
+        <!-- Search filter -->
+        <input type="text" id="searchInput" placeholder="🔍  Search bookings…"
+               style="border:1px solid #e5e7eb;border-radius:10px;padding:8px 14px;font-size:.85rem;outline:none;width:220px;" />
+    </div>
+
+    @if (!Model?.Any() ?? true)
+    {
+        <div class="text-center py-5 text-muted">
+            <i class="fa-solid fa-ticket" style="font-size:2.5rem;opacity:.3;"></i>
+            <p class="mt-3">No bookings found.</p>
+        </div>
+    }
+    else
+    {
+        <div style="overflow-x:auto;">
+            <table class="admin-table" id="bookingsTable">
+                <thead>
+                    <tr>
+                        <th>ID</th><th>Passenger</th><th>Phone</th><th>Route</th>
+                        <th>Travel Date</th><th>Seat</th><th>Status</th><th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var b in Model)
+                    {
+                        <tr>
+                            <td><span style="font-weight:700;color:#0f4c81;">#@b.Id</span></td>
+                            <td>
+                                <div style="display:flex;align-items:center;gap:10px;">
+                                    <div style="width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,#0f4c81,#00c896);display:flex;align-items:center;justify-content:center;color:#fff;font-size:.75rem;font-weight:700;flex-shrink:0;">
+                                        @b.PassengerName.Substring(0,1).ToUpper()
+                                    </div>
+                                    <span>@b.PassengerName</span>
+                                </div>
+                            </td>
+                            <td style="color:#6b7280;">@b.PhoneNumber</td>
+                            <td style="max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600;">@b.Route</td>
+                            <td>@b.TravelDate.ToString("MMM dd, yyyy")</td>
+                            <td><span style="background:#f0f4ff;color:#0f4c81;padding:3px 10px;border-radius:6px;font-weight:700;font-size:.8rem;">@b.SeatNumber</span></td>
+                            <td>
+                                @if (b.Status == "Cancelled")
+                                { <span class="status-badge status-cancelled">Cancelled</span> }
+                                else
+                                { <span class="status-badge status-active">Active</span> }
+                            </td>
+                            <td>
+                                <div style="display:flex;gap:6px;">
+                                    <a asp-action="BookingDetails" asp-route-id="@b.Id"
+                                       style="padding:5px 12px;border-radius:7px;border:1px solid #e5e7eb;font-size:.78rem;font-weight:600;color:#0f4c81;text-decoration:none;background:#f8fafc;">
+                                        <i class="fa-solid fa-eye me-1"></i>View
+                                    </a>
+                                    @if (b.Status != "Cancelled")
+                                    {
+                                        <form method="post" asp-action="CancelBooking" asp-route-id="@b.Id" style="display:inline"
+                                              onsubmit="return confirm('Cancel booking #@b.Id?')">
+                                            @Html.AntiForgeryToken()
+                                            <button type="submit" style="padding:5px 12px;border-radius:7px;border:1px solid #fee2e2;font-size:.78rem;font-weight:600;color:#dc2626;background:#fff5f5;cursor:pointer;">
+                                                <i class="fa-solid fa-xmark me-1"></i>Cancel
+                                            </button>
+                                        </form>
+                                    }
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
+
+@section Scripts {
+<script>
+    document.getElementById('searchInput')?.addEventListener('input', function () {
+        const q = this.value.toLowerCase();
+        document.querySelectorAll('#bookingsTable tbody tr').forEach(row => {
+            row.style.display = row.textContent.toLowerCase().includes(q) ? '' : 'none';
+        });
+    });
+</script>
+}

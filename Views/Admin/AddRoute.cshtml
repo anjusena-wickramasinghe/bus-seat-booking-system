@@ -1,0 +1,73 @@
+@model BusSeatBooking.Models.BusSchedule
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Add New Route";
+}
+
+<div class="row justify-content-center">
+    <div class="col-12 col-lg-7">
+        <div class="chart-card p-4">
+            <div class="chart-title mb-1">Add New Route</div>
+            <div class="chart-sub mb-4">Fill in the details to create a new bus schedule</div>
+
+            <form asp-action="AddRoute" method="post">
+                @Html.AntiForgeryToken()
+
+                <div class="mb-3">
+                    <label class="form-label fw-semibold" style="font-size:.875rem;">Route <small class="text-muted">(e.g. Colombo → Kandy)</small></label>
+                    <input asp-for="Route" class="form-control" placeholder="Colombo → Kandy" required />
+                    <span asp-validation-for="Route" class="text-danger small"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-semibold" style="font-size:.875rem;">Travel Date</label>
+                    <input asp-for="TravelDate" class="form-control" type="date" required />
+                    <span asp-validation-for="TravelDate" class="text-danger small"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-semibold" style="font-size:.875rem;">Available Seats <small class="text-muted">(comma-separated)</small></label>
+                    <input asp-for="AvailableSeats" class="form-control" placeholder="1A,1B,1C,1D,2A,2B,2C,2D…" required />
+                    <span asp-validation-for="AvailableSeats" class="text-danger small"></span>
+                    <div class="mt-2">
+                        <button type="button" onclick="fillSeats()" style="font-size:.78rem;padding:4px 12px;border-radius:7px;border:1px solid #dbeafe;color:#2563eb;background:#eff6ff;cursor:pointer;">
+                            Auto-fill 32 seats (8 rows × 4)
+                        </button>
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label fw-semibold" style="font-size:.875rem;">Bus Layout</label>
+                    <select asp-for="BusLayout" class="form-select">
+                        <option value="Standard2x2">Standard 2×2 (32 seats)</option>
+                        <option value="Luxury2x1">Luxury 2×1 (24 seats)</option>
+                        <option value="Minibus2x1">Minibus 2×1 (16 seats)</option>
+                        <option value="Sleeper1x1">Sleeper 1×1 (12 seats)</option>
+                    </select>
+                </div>
+
+                <div class="d-flex gap-2">
+                    <button type="submit"
+                            style="background:linear-gradient(135deg,#0f4c81,#1a6bb5);color:#fff;padding:11px 24px;border-radius:10px;border:none;font-weight:600;font-size:.9rem;cursor:pointer;">
+                        <i class="fa-solid fa-plus me-2"></i>Save Route
+                    </button>
+                    <a asp-action="ManageRoutes"
+                       style="padding:11px 24px;border-radius:10px;border:1px solid #e5e7eb;font-weight:600;font-size:.9rem;color:#374151;text-decoration:none;background:#f9fafb;">
+                        Cancel
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        function fillSeats() {
+            const seats = [];
+            for (let r = 1; r <= 8; r++) ['A','B','C','D'].forEach(c => seats.push(r+c));
+            document.querySelector('[name="AvailableSeats"]').value = seats.join(',');
+        }
+    </script>
+}

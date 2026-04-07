@@ -1,0 +1,307 @@
+@{
+    ViewData["Title"] = "Home";
+    Layout = "_Layout";
+}
+
+<style>
+    /* HERO */
+    .hero {
+        min-height: calc(100vh - 64px);
+        background: linear-gradient(135deg, rgba(11,17,32,.92) 0%, rgba(15,76,129,.85) 60%, rgba(0,200,150,.25) 100%),
+                    url('https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?q=80&w=2000&auto=format&fit=crop') center/cover no-repeat;
+        display: flex; align-items: center; padding: 80px 0 60px;
+        position: relative; overflow: hidden;
+    }
+    .hero::after {
+        content: ''; position: absolute; bottom: -2px; left: 0; right: 0; height: 80px;
+        background: #f4f6fb;
+        clip-path: ellipse(55% 100% at 50% 100%);
+    }
+    .hero-title { font-size: clamp(2.2rem,5.5vw,4rem); font-weight: 800; color: #fff; line-height: 1.1; letter-spacing: -.02em; }
+    .hero-title span { color: #00c896; }
+    .hero-sub { font-size: 1.05rem; color: rgba(255,255,255,.8); max-width: 500px; line-height: 1.7; }
+    .hero-search {
+        background: rgba(255,255,255,.1); backdrop-filter: blur(20px);
+        border: 1px solid rgba(255,255,255,.18); border-radius: 20px; padding: 32px;
+    }
+    .hero-search .form-control, .hero-search .form-select {
+        background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.2);
+        color: #fff; border-radius: 10px; padding: 12px 16px;
+    }
+    .hero-search .form-control::placeholder { color: rgba(255,255,255,.5); }
+    .hero-search .form-control:focus, .hero-search .form-select:focus {
+        background: rgba(255,255,255,.18); border-color: #00c896; box-shadow: 0 0 0 3px rgba(0,200,150,.2); color: #fff;
+    }
+    .hero-search label { color: rgba(255,255,255,.8); font-size: .85rem; font-weight: 600; margin-bottom: 6px; }
+    .hero-search select option { background: #0b1120; }
+
+    /* STATS */
+    .stats-strip { background: #fff; border-bottom: 1px solid #e5e7eb; padding: 0; }
+    .stat-box { padding: 24px 32px; border-right: 1px solid #e5e7eb; text-align: center; }
+    .stat-box:last-child { border-right: none; }
+    .stat-num { font-size: 2rem; font-weight: 800; background: linear-gradient(135deg,#0f4c81,#00c896); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .stat-lbl { font-size: .78rem; color: #6b7280; font-weight: 600; text-transform: uppercase; letter-spacing: .5px; }
+
+    /* ROUTE CARDS */
+    .route-card { border-radius: 18px; overflow: hidden; box-shadow: 0 4px 20px rgba(0,0,0,.08); transition: all .25s; text-decoration: none; color: inherit; display: block; background: #fff; border: 1px solid #e5e7eb; }
+    .route-card:hover { transform: translateY(-8px); box-shadow: 0 20px 50px rgba(0,0,0,.15); color: inherit; }
+    .route-card img { width: 100%; height: 175px; object-fit: cover; transition: transform .4s; }
+    .route-card:hover img { transform: scale(1.06); }
+    .route-card-img { overflow: hidden; }
+    .route-card-body { padding: 18px; }
+    .route-tag { font-size: .72rem; font-weight: 700; padding: 4px 12px; border-radius: 999px; }
+
+    /* FEATURES */
+    .feature-icon-wrap { width: 60px; height: 60px; border-radius: 16px; display: flex; align-items: center; justify-content: center; font-size: 1.4rem; margin-bottom: 16px; }
+
+    /* HOW IT WORKS */
+    .step-card { text-align: center; padding: 32px 20px; }
+    .step-num { width: 52px; height: 52px; border-radius: 50%; background: linear-gradient(135deg,#0f4c81,#1a6bb5); color: #fff; font-weight: 800; font-size: 1.2rem; display: flex; align-items: center; justify-content: center; margin: 0 auto 16px; box-shadow: 0 8px 20px rgba(15,76,129,.3); }
+    .step-connector { position: absolute; top: 26px; left: calc(50% + 40px); right: calc(-50% + 40px); height: 2px; background: linear-gradient(90deg,#0f4c81,#00c896); }
+
+    /* TESTIMONIALS */
+    .testimonial-card { background: #fff; border-radius: 18px; padding: 28px; border: 1px solid #e5e7eb; box-shadow: 0 4px 20px rgba(0,0,0,.06); }
+    .avatar { width: 48px; height: 48px; border-radius: 50%; object-fit: cover; }
+
+    /* CTA BANNER */
+    .cta-banner {
+        background: linear-gradient(135deg, #0f4c81, #00c896);
+        border-radius: 24px; padding: 56px 48px; color: #fff; position: relative; overflow: hidden;
+    }
+    .cta-banner::before {
+        content: '🚌'; position: absolute; right: 40px; bottom: -10px;
+        font-size: 8rem; opacity: .12; line-height: 1;
+    }
+</style>
+
+<!-- HERO -->
+<section class="hero">
+    <div class="container" style="position:relative;z-index:1;">
+        <div class="row align-items-center g-5">
+            <div class="col-lg-6">
+                <div class="badge-pill"><i class="fa-solid fa-star"></i> Sri Lanka's #1 Bus Booking</div>
+                <h1 class="hero-title mb-4">Travel Smarter,<br/><span>Book Faster</span> 🚌</h1>
+                <p class="hero-sub mb-5">Reserve your seat in seconds on any intercity route. Visual seat map, instant email confirmation, and hassle-free cancellation.</p>
+                <div class="d-flex gap-3 flex-wrap">
+                    <a asp-controller="Home" asp-action="BookTicket" class="btn-accent-custom" style="padding:14px 28px;font-size:1rem;">
+                        <i class="fa-solid fa-ticket"></i> Book Now
+                    </a>
+                    <a asp-controller="Home" asp-action="SearchBooking" style="padding:14px 28px;font-size:1rem;background:rgba(255,255,255,.12);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.2);color:#fff;border-radius:10px;font-weight:600;text-decoration:none;display:inline-flex;align-items:center;gap:8px;transition:all .2s;">
+                        <i class="fa-solid fa-magnifying-glass"></i> Find Booking
+                    </a>
+                </div>
+            </div>
+            <div class="col-lg-5 offset-lg-1">
+                <div class="hero-search">
+                    <p style="color:#fff;font-weight:700;font-size:1rem;margin-bottom:20px;"><i class="fa-solid fa-magnifying-glass me-2" style="color:#00c896;"></i>Find My Booking</p>
+                    <form asp-controller="Home" asp-action="SearchBooking" method="post">
+                        @Html.AntiForgeryToken()
+                        <div class="mb-3">
+                            <label>Booking ID</label>
+                            <input name="BookingId" type="text" class="form-control" placeholder="e.g. 42" />
+                        </div>
+                        <div class="text-center mb-3" style="color:rgba(255,255,255,.4);font-size:.85rem;">— or —</div>
+                        <div class="mb-4">
+                            <label>Phone Number</label>
+                            <input name="PhoneNumber" type="text" class="form-control" placeholder="+94771234567" />
+                        </div>
+                        <button type="submit" class="btn-accent-custom w-100" style="justify-content:center;">
+                            <i class="fa-solid fa-magnifying-glass"></i> Search Booking
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- STATS -->
+<div class="stats-strip">
+    <div class="container-fluid px-0">
+        <div class="row g-0">
+            <div class="col-6 col-md-3 stat-box">
+                <div class="stat-num">10+</div>
+                <div class="stat-lbl">Active Routes</div>
+            </div>
+            <div class="col-6 col-md-3 stat-box">
+                <div class="stat-num">32</div>
+                <div class="stat-lbl">Seats Per Bus</div>
+            </div>
+            <div class="col-6 col-md-3 stat-box">
+                <div class="stat-num">45s</div>
+                <div class="stat-lbl">Avg Booking Time</div>
+            </div>
+            <div class="col-6 col-md-3 stat-box">
+                <div class="stat-num">24/7</div>
+                <div class="stat-lbl">Support</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- POPULAR ROUTES -->
+<section class="py-5 mt-2">
+    <div class="container">
+        <div class="text-center mb-5">
+            <div class="section-label">Explore Destinations</div>
+            <h2 class="section-title">Popular Routes</h2>
+            <p class="text-muted mt-2">Choose from our most-travelled intercity routes across Sri Lanka</p>
+        </div>
+        <div class="row g-4">
+            @{
+                var routes = new[] {
+                    ("Colombo → Kandy",         "~4 hrs",   "Daily",   "success", "https://images.unsplash.com/photo-1588416936097-41850ab3d86d?w=500&auto=format&fit=crop"),
+                    ("Colombo → Galle",         "~2.5 hrs", "Daily",   "success", "https://images.unsplash.com/photo-1552465011-b4e21bf6e79a?w=500&auto=format&fit=crop"),
+                    ("Colombo → Jaffna",        "~7 hrs",   "Luxury",  "primary", "https://images.unsplash.com/photo-1580674684081-7617fbf3d745?w=500&auto=format&fit=crop"),
+                    ("Kandy → Nuwara Eliya",    "~3 hrs",   "Scenic",  "info",    "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=500&auto=format&fit=crop"),
+                    ("Colombo → Trincomalee",   "~6 hrs",   "Sleeper", "warning", "https://images.unsplash.com/photo-1559827260-dc66d52bef19?w=500&auto=format&fit=crop"),
+                    ("Colombo → Anuradhapura",  "~5 hrs",   "Luxury",  "primary", "https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?w=500&auto=format&fit=crop"),
+                    ("Galle → Matara",          "~1 hr",    "Daily",   "success", "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=500&auto=format&fit=crop"),
+                    ("Colombo → Negombo",       "~1.5 hrs", "Daily",   "success", "https://images.unsplash.com/photo-1469474968028-56623f02e42e?w=500&auto=format&fit=crop"),
+                };
+            }
+            @foreach (var (name, dur, tag, color, img) in routes)
+            {
+                <div class="col-6 col-md-4 col-lg-3">
+                    <a asp-controller="Home" asp-action="BookTicket" class="route-card">
+                        <div class="route-card-img">
+                            <img src="@img" alt="@name" loading="lazy" />
+                        </div>
+                        <div class="route-card-body">
+                            <p class="fw-700 mb-1" style="font-size:.9rem;color:#0b1120;font-weight:700;">@name</p>
+                            <p class="text-muted mb-2" style="font-size:.78rem;"><i class="fa-regular fa-clock me-1"></i>@dur</p>
+                            <span class="route-tag bg-@color bg-opacity-10 text-@color">@tag</span>
+                        </div>
+                    </a>
+                </div>
+            }
+        </div>
+        <div class="text-center mt-5">
+            <a asp-controller="Home" asp-action="BookTicket" class="btn-primary-custom" style="padding:14px 36px;font-size:1rem;">
+                View All Routes <i class="fa-solid fa-arrow-right ms-1"></i>
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- WHY CHOOSE US -->
+<section class="py-5" style="background:#fff;">
+    <div class="container">
+        <div class="text-center mb-5">
+            <div class="section-label">Why Choose Us</div>
+            <h2 class="section-title">Travel with Confidence</h2>
+        </div>
+        <div class="row g-4">
+            @{
+                var features = new[] {
+                    ("fa-bolt",         "#e8f8f0", "#00c896", "Instant Booking",       "Reserve your seat in under 60 seconds with our streamlined booking flow."),
+                    ("fa-envelope",     "#e8f0ff", "#0f4c81", "Email Confirmation",     "Get an instant confirmation email with all your booking details right away."),
+                    ("fa-chair",        "#fff8e8", "#f59e0b", "Visual Seat Map",        "Pick your preferred seat from a live interactive seat map before booking."),
+                    ("fa-rotate-left",  "#fde8e8", "#ef4444", "Easy Cancellation",      "Cancel anytime before departure with a simple phone number verification."),
+                    ("fa-shield-halved","#f0fff4", "#10b981", "Secure & Safe",          "Your data is encrypted and your booking is protected at every step."),
+                    ("fa-headset",      "#f5f0ff", "#8b5cf6", "24/7 Support",           "Our support team is available around the clock to help with any issue."),
+                };
+            }
+            @foreach (var (icon, bg, color, title, desc) in features)
+            {
+                <div class="col-6 col-lg-4">
+                    <div class="modern-card p-4 h-100">
+                        <div class="feature-icon-wrap" style="background:@bg;">
+                            <i class="fa-solid @icon" style="color:@color;"></i>
+                        </div>
+                        <h6 class="fw-bold mb-2">@title</h6>
+                        <p class="text-muted small mb-0">@desc</p>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="py-5" style="background:#f4f6fb;">
+    <div class="container">
+        <div class="text-center mb-5">
+            <div class="section-label">Simple Process</div>
+            <h2 class="section-title">How It Works</h2>
+        </div>
+        <div class="row g-4">
+            @{
+                var steps = new[] {
+                    ("1", "fa-route",        "Choose Route",    "Select your origin, destination and travel date from available schedules.",   "https://images.unsplash.com/photo-1488646953014-85cb44e25828?w=400&auto=format&fit=crop"),
+                    ("2", "fa-chair",        "Pick Your Seat",  "Choose from available seats on the live interactive seat map.",               "https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=400&auto=format&fit=crop"),
+                    ("3", "fa-user-pen",     "Enter Details",   "Fill in your name, phone number and optional email address.",                  "https://images.unsplash.com/photo-1563013544-824ae1b704d3?w=400&auto=format&fit=crop"),
+                    ("4", "fa-circle-check", "Get Confirmed",   "Receive instant booking confirmation via email with all your trip details.",   "https://images.unsplash.com/photo-1596526131083-e8c633c948d2?w=400&auto=format&fit=crop"),
+                };
+            }
+            @foreach (var (num, icon, title, desc, img) in steps)
+            {
+                <div class="col-6 col-md-3">
+                    <div class="step-card modern-card h-100">
+                        <div class="step-num">@num</div>
+                        <img src="@img" class="rounded-3 w-100 mb-3" style="height:110px;object-fit:cover;" alt="@title" loading="lazy" />
+                        <h6 class="fw-bold mb-2">@title</h6>
+                        <p class="text-muted small mb-0">@desc</p>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section class="py-5" style="background:#fff;">
+    <div class="container">
+        <div class="text-center mb-5">
+            <div class="section-label">What Travellers Say</div>
+            <h2 class="section-title">Trusted by Commuters</h2>
+        </div>
+        <div class="row g-4">
+            @{
+                var reviews = new[] {
+                    ("Nimal Perera",    "Colombo",    "https://i.pravatar.cc/48?img=11", "Booked my Kandy ticket in under a minute! The seat map is brilliant — I could see exactly which seats were free.", 5),
+                    ("Sanduni Silva",   "Kandy",      "https://i.pravatar.cc/48?img=5",  "Got my email confirmation instantly. The whole process was so smooth. Will definitely use again for my Galle trip.", 5),
+                    ("Kasun Fernando",  "Galle",      "https://i.pravatar.cc/48?img=15", "Cancelled my booking easily when my plans changed. The phone verification was quick and I got a cancellation email too.", 5),
+                };
+            }
+            @foreach (var (name, city, avatar, review, stars) in reviews)
+            {
+                <div class="col-md-4">
+                    <div class="testimonial-card h-100">
+                        <div class="d-flex gap-1 mb-3">
+                            @for (int i = 0; i < stars; i++) { <i class="fa-solid fa-star" style="color:#f59e0b;font-size:.85rem;"></i> }
+                        </div>
+                        <p class="text-muted mb-4" style="font-size:.9rem;line-height:1.7;">"@review"</p>
+                        <div class="d-flex align-items-center gap-3">
+                            <img src="@avatar" class="avatar" alt="@name" />
+                            <div>
+                                <p class="fw-bold mb-0" style="font-size:.9rem;">@name</p>
+                                <p class="text-muted mb-0" style="font-size:.78rem;"><i class="fa-solid fa-location-dot me-1"></i>@city</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</section>
+
+<!-- CTA BANNER -->
+<section class="py-5" style="background:#f4f6fb;">
+    <div class="container">
+        <div class="cta-banner">
+            <div class="row align-items-center g-4">
+                <div class="col-lg-8">
+                    <div class="section-label" style="color:rgba(255,255,255,.7);">Ready to Travel?</div>
+                    <h2 style="font-size:clamp(1.6rem,3vw,2.4rem);font-weight:800;color:#fff;margin-bottom:12px;">Book Your Seat Right Now</h2>
+                    <p style="color:rgba(255,255,255,.8);font-size:1rem;margin:0;">Join thousands of travellers who book smarter with BusBooking LK every day.</p>
+                </div>
+                <div class="col-lg-4 text-lg-end">
+                    <a asp-controller="Home" asp-action="BookTicket" style="background:#fff;color:#0f4c81;padding:16px 36px;border-radius:12px;font-weight:700;font-size:1rem;text-decoration:none;display:inline-flex;align-items:center;gap:10px;box-shadow:0 8px 24px rgba(0,0,0,.2);transition:all .2s;">
+                        <i class="fa-solid fa-ticket"></i> Book Now — It's Free
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

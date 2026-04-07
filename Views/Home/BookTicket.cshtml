@@ -1,0 +1,199 @@
+@model BusSeatBooking.Models.Booking
+@{
+    ViewData["Title"] = "Book Ticket";
+    Layout = "_Layout";
+}
+
+<!-- PAGE BANNER -->
+<div style="background:linear-gradient(135deg,rgba(10,30,60,0.85),rgba(39,174,96,0.7)),url('https://images.unsplash.com/photo-1570125909232-eb263c188f7e?w=1400&auto=format&fit=crop') center/cover no-repeat;padding:48px 0;color:#fff;">
+    <div class="container">
+        <div class="d-flex align-items-center gap-3">
+            <div style="background:rgba(255,255,255,0.15);border-radius:50%;width:56px;height:56px;display:flex;align-items:center;justify-content:center;font-size:1.5rem;">
+                🎫
+            </div>
+            <div>
+                <h2 class="mb-0 fw-bold">Book Your Ticket</h2>
+                <p class="mb-0 opacity-75">Select your route, pick a seat and confirm in seconds</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<section class="container py-5">
+    <div class="row g-4">
+        <!-- BOOKING FORM -->
+        <div class="col-12 col-lg-7">
+            <div class="card p-4 shadow-sm border-0" style="border-radius:16px;">
+                <h5 class="fw-bold mb-4" style="color:#1a3a5c;"><i class="fa-solid fa-pen-to-square me-2 text-success"></i>Passenger Details</h5>
+
+                @if (!ViewData.ModelState.IsValid)
+                {
+                    <div class="alert alert-danger rounded-3">@Html.ValidationSummary()</div>
+                }
+
+                <form asp-action="BookTicket" method="post" novalidate>
+                    @Html.AntiForgeryToken()
+
+                    <div class="mb-3">
+                        <label asp-for="Route" class="form-label fw-semibold">Route</label>
+                        <select asp-for="Route" class="form-select" id="routeSelect" required>
+                            <option value="">🚌 Choose a route</option>
+                            @if (ViewBag.Schedules != null)
+                            {
+                                foreach (var s in (System.Collections.IEnumerable)ViewBag.Schedules)
+                                {
+                                    var routeVal = s.GetType().GetProperty("Route")?.GetValue(s)?.ToString() ?? "";
+                                    var dateObj  = s.GetType().GetProperty("TravelDate")?.GetValue(s) as DateTime?;
+                                    <option value="@routeVal">@routeVal — @(dateObj?.ToString("yyyy-MM-dd"))</option>
+                                }
+                            }
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="TravelDate" class="form-label fw-semibold">Travel Date</label>
+                        <input asp-for="TravelDate" class="form-control" type="date" id="travelDate" required />
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Passenger Name</label>
+                            <input asp-for="PassengerName" class="form-control" placeholder="Full name" required />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Phone Number</label>
+                            <input asp-for="PhoneNumber" class="form-control" placeholder="+94771234567" required />
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Email" class="form-label fw-semibold">
+                            Email <small class="text-muted fw-normal">(optional — receive confirmation email)</small>
+                        </label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="fa-solid fa-envelope text-success"></i></span>
+                            <input asp-for="Email" class="form-control" type="email" placeholder="you@example.com" />
+                        </div>
+                    </div>
+
+                    <input asp-for="SeatNumber" type="hidden" id="SeatNumber" />
+
+                    <div class="alert alert-light border mb-3 py-2">
+                        <i class="fa-solid fa-chair me-2 text-warning"></i>
+                        Selected seat: <strong id="selectedSeatLabel" class="text-success">none</strong>
+                    </div>
+
+                    <button type="submit" class="btn btn-success btn-lg w-100 fw-bold">
+                        <i class="fa-solid fa-check-circle me-2"></i>Confirm Booking
+                    </button>
+                </form>
+            </div>
+
+            <div class="mt-3 p-3 rounded-3 bg-light border small text-muted">
+                <i class="fa-solid fa-circle-info me-2 text-primary"></i>
+                Red seats are already booked. Green seats are available. Click a seat to select it.
+            </div>
+        </div>
+
+        <!-- SEAT MAP -->
+        <div class="col-12 col-lg-5">
+            <div class="card p-3 shadow-sm border-0" style="border-radius:16px;">
+                <!-- Bus front image -->
+                <div class="text-center mb-3">
+                    <img src="https://images.unsplash.com/photo-1570125909517-53cb21c89ff2?w=600&auto=format&fit=crop"
+                         alt="Bus" class="rounded-3 w-100" style="height:140px;object-fit:cover;" />
+                </div>
+
+                <h6 class="fw-bold mb-2" style="color:#1a3a5c;"><i class="fa-solid fa-map me-2 text-success"></i>Seat Map</h6>
+
+                <div class="d-flex gap-2 mb-3 flex-wrap">
+                    <span class="px-3 py-1 rounded-pill small fw-semibold" style="background:#2ecc71;color:#fff;">Available</span>
+                    <span class="px-3 py-1 rounded-pill small fw-semibold" style="background:#e74c3c;color:#fff;">Booked</span>
+                    <span class="px-3 py-1 rounded-pill small fw-semibold" style="background:#f39c12;color:#fff;">Selected</span>
+                </div>
+
+                <!-- Bus aisle indicator -->
+                <div class="d-flex justify-content-around mb-1 px-1">
+                    <small class="text-muted">Window</small>
+                    <small class="text-muted">Aisle</small>
+                    <small class="text-muted">Aisle</small>
+                    <small class="text-muted">Window</small>
+                </div>
+
+                <div id="seatGrid" class="d-grid gap-2" style="grid-template-columns:repeat(4,1fr);">
+                    @{
+                        var booked = (ViewBag.BookedSeats as List<string>) ?? new List<string>();
+                        for (int r = 1; r <= 8; r++)
+                        {
+                            foreach (var c in new[] { 'A', 'B', 'C', 'D' })
+                            {
+                                var seatId   = $"{r}{c}";
+                                var isBooked = booked.Contains(seatId);
+                                <button type="button"
+                                        class="seat @(isBooked ? "booked" : "available") btn w-100 text-center py-2"
+                                        data-seat="@seatId"
+                                        @(isBooked ? "disabled" : "")>
+                                    @seatId
+                                </button>
+                            }
+                        }
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+<style>
+    .seat { border:0; border-radius:8px; font-weight:600; font-size:13px; }
+    .seat.available { background:#2ecc71; color:#fff; cursor:pointer; }
+    .seat.booked    { background:#e74c3c; color:#fff; cursor:not-allowed; opacity:.9; }
+    .seat.selected  { background:#f39c12; color:#fff; box-shadow:0 4px 14px rgba(0,0,0,0.2); }
+    @@media(max-width:767px){ #seatGrid{ grid-template-columns:repeat(2,1fr); } }
+</style>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        (function () {
+            const grid = document.getElementById('seatGrid');
+            const input = document.getElementById('SeatNumber');
+            const label = document.getElementById('selectedSeatLabel');
+            const routeSel = document.getElementById('routeSelect');
+            const dateInp = document.getElementById('travelDate');
+
+            grid.addEventListener('click', e => {
+                const btn = e.target.closest('.seat');
+                if (!btn || btn.classList.contains('booked')) return;
+                grid.querySelectorAll('.seat.selected').forEach(b => b.classList.replace('selected','available'));
+                btn.classList.replace('available','selected');
+                input.value = btn.dataset.seat;
+                label.textContent = btn.dataset.seat;
+            });
+
+            async function refresh() {
+                const route = routeSel?.value, date = dateInp?.value;
+                if (!route || !date) return;
+                try {
+                    const r = await fetch(`/Admin/BookedSeats?route=${encodeURIComponent(route)}&date=${encodeURIComponent(date)}`);
+                    const data = await r.json();
+                    const seats = data.seats || data || [];
+                    grid.querySelectorAll('.seat').forEach(b => {
+                        if (seats.includes(b.dataset.seat)) {
+                            b.className = 'seat booked btn w-100 text-center py-2';
+                            b.disabled = true;
+                        } else {
+                            b.className = 'seat available btn w-100 text-center py-2';
+                            b.disabled = false;
+                        }
+                    });
+                    if (seats.includes(input.value)) { input.value=''; label.textContent='none'; }
+                } catch {}
+            }
+
+            routeSel?.addEventListener('change', refresh);
+            dateInp?.addEventListener('change', refresh);
+        })();
+    </script>
+}

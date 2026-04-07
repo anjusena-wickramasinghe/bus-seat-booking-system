@@ -1,0 +1,139 @@
+﻿@{
+    Layout = null;
+    ViewData["Title"] = "Admin Login";
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - BusSeatBooking</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" />
+    <style>
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)), url('https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?auto=format&fit=crop&w=1920&q=80') no-repeat center center fixed;
+            background-size: cover;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .login-card {
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 16px;
+            padding: 36px;
+            width: 380px;
+            text-align: center;
+            color: white;
+            box-shadow: 0 14px 34px rgba(0,0,0,0.5);
+        }
+
+        .avatar-img {
+            width: 72px;
+            height: 72px;
+            border-radius: 50%;
+            background: #fff;
+            padding: 6px;
+            margin-bottom: 18px;
+        }
+
+        .input-group {
+            text-align: left;
+            margin-bottom: 16px;
+        }
+
+            .input-group label {
+                display: block;
+                font-size: 13px;
+                margin-bottom: 6px;
+            }
+
+            .input-group input {
+                width: 100%;
+                padding: 10px 12px;
+                background: rgba(255,255,255,0.06);
+                border: 1px solid rgba(255,255,255,0.10);
+                border-radius: 8px;
+                color: white;
+                outline: none;
+                box-sizing: border-box;
+            }
+
+        .error-banner {
+            background: rgba(231, 76, 60, 0.12);
+            color: #ffd7d2;
+            padding: 10px;
+            border-radius: 8px;
+            margin-bottom: 12px;
+            font-size: 14px;
+        }
+
+        .login-btn {
+            width: 100%;
+            padding: 12px;
+            background: #ffffff;
+            color: #222;
+            border: none;
+            border-radius: 10px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background .15s ease, transform .08s ease;
+        }
+
+            .login-btn:active {
+                transform: translateY(1px);
+            }
+
+        .login-footer {
+            margin-top: 14px;
+            font-size: 12px;
+            color: rgba(255,255,255,0.7);
+        }
+
+        a.return-link {
+            color: rgba(255,255,255,0.9);
+            text-decoration: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="login-card" role="main" aria-labelledby="adminTitle">
+        <img src="https://cdn-icons-png.flaticon.com/512/3135/3135715.png" class="avatar-img" alt="admin avatar" />
+        <h2 id="adminTitle">Admin Portal</h2>
+        <p class="login-sub" style="margin:6px 0 14px;color:rgba(255,255,255,0.85);">Sign in to manage schedules and bookings</p>
+
+        @if (ViewBag.Error != null)
+        {
+            <div class="error-banner" role="alert">
+                @ViewBag.Error
+            </div>
+        }
+
+        <form asp-controller="Admin" asp-action="Login" method="post" autocomplete="off" novalidate>
+            <div class="input-group">
+                <label for="username">Username</label>
+                <input id="username" name="username" type="text" placeholder="admin" required />
+            </div>
+
+            <div class="input-group">
+                <label for="password">Password</label>
+                <input id="password" name="password" type="password" placeholder="Password" required />
+            </div>
+
+            <button type="submit" class="login-btn">Login</button>
+
+            <div class="login-footer">
+                <small>© 2026 BusSeatBooking</small>
+                <div style="margin-top:8px;"><a class="return-link" asp-controller="Home" asp-action="Index">Return home</a></div>
+            </div>
+        </form>
+    </div>
+</body>
+</html>

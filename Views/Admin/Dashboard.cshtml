@@ -1,0 +1,303 @@
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Dashboard";
+    int total     = (ViewBag.TotalBookings     as int?) ?? 0;
+    int active    = (ViewBag.ActiveBookings    as int?) ?? 0;
+    int cancelled = (ViewBag.CancelledBookings as int?) ?? 0;
+    int routes    = (ViewBag.TotalRoutes       as int?) ?? 0;
+    int upcoming  = (ViewBag.UpcomingCount     as int?) ?? 0;
+}
+
+<!-- KPI CARDS -->
+<div class="row g-3 mb-4">
+    <div class="col-6 col-xl-3">
+        <div class="stat-card green">
+            <div class="stat-icon" style="background:#dcfce7;"><i class="fa-solid fa-ticket" style="color:#16a34a;"></i></div>
+            <div class="stat-num" style="color:#16a34a;">@total</div>
+            <div class="stat-label">Total Bookings</div>
+            <div class="stat-trend" style="color:#16a34a;"><i class="fa-solid fa-arrow-trend-up"></i> All time</div>
+        </div>
+    </div>
+    <div class="col-6 col-xl-3">
+        <div class="stat-card blue">
+            <div class="stat-icon" style="background:#dbeafe;"><i class="fa-solid fa-circle-check" style="color:#2563eb;"></i></div>
+            <div class="stat-num" style="color:#2563eb;">@active</div>
+            <div class="stat-label">Active Bookings</div>
+            <div class="stat-trend" style="color:#2563eb;"><i class="fa-solid fa-users"></i> Confirmed seats</div>
+        </div>
+    </div>
+    <div class="col-6 col-xl-3">
+        <div class="stat-card red">
+            <div class="stat-icon" style="background:#fee2e2;"><i class="fa-solid fa-xmark" style="color:#dc2626;"></i></div>
+            <div class="stat-num" style="color:#dc2626;">@cancelled</div>
+            <div class="stat-label">Cancellations</div>
+            <div class="stat-trend" style="color:#dc2626;"><i class="fa-solid fa-rotate-left"></i> Cancelled bookings</div>
+        </div>
+    </div>
+    <div class="col-6 col-xl-3">
+        <div class="stat-card purple">
+            <div class="stat-icon" style="background:#ede9fe;"><i class="fa-solid fa-route" style="color:#7c3aed;"></i></div>
+            <div class="stat-num" style="color:#7c3aed;">@routes</div>
+            <div class="stat-label">Total Routes</div>
+            <div class="stat-trend" style="color:#7c3aed;"><i class="fa-solid fa-calendar-days"></i> @upcoming upcoming (7d)</div>
+        </div>
+    </div>
+</div>
+
+<!-- CHARTS ROW 1 -->
+<div class="row g-3 mb-4">
+    <!-- Bookings per day line chart -->
+    <div class="col-12 col-lg-8">
+        <div class="chart-card h-100">
+            <div class="chart-header">
+                <div>
+                    <div class="chart-title">Bookings Over Last 7 Days</div>
+                    <div class="chart-sub">Daily booking volume trend</div>
+                </div>
+                <span style="background:#dcfce7;color:#16a34a;font-size:.72rem;font-weight:700;padding:4px 12px;border-radius:999px;">Live</span>
+            </div>
+            <div class="chart-body"><canvas id="lineChart" height="100"></canvas></div>
+        </div>
+    </div>
+    <!-- Active vs Cancelled doughnut -->
+    <div class="col-12 col-lg-4">
+        <div class="chart-card h-100">
+            <div class="chart-header">
+                <div>
+                    <div class="chart-title">Booking Status</div>
+                    <div class="chart-sub">Active vs Cancelled</div>
+                </div>
+            </div>
+            <div class="chart-body d-flex flex-column align-items-center">
+                <canvas id="doughnutChart" height="180"></canvas>
+                <div class="d-flex gap-3 mt-3">
+                    <div class="d-flex align-items-center gap-2"><span style="width:12px;height:12px;border-radius:3px;background:#00c896;display:inline-block;"></span><span style="font-size:.78rem;color:#6b7280;">Active</span></div>
+                    <div class="d-flex align-items-center gap-2"><span style="width:12px;height:12px;border-radius:3px;background:#ef4444;display:inline-block;"></span><span style="font-size:.78rem;color:#6b7280;">Cancelled</span></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- CHARTS ROW 2 -->
+<div class="row g-3 mb-4">
+    <!-- Bookings per route bar chart -->
+    <div class="col-12 col-lg-7">
+        <div class="chart-card h-100">
+            <div class="chart-header">
+                <div>
+                    <div class="chart-title">Top Routes by Bookings</div>
+                    <div class="chart-sub">Most popular routes</div>
+                </div>
+            </div>
+            <div class="chart-body"><canvas id="barChart" height="120"></canvas></div>
+        </div>
+    </div>
+    <!-- Bus layout pie chart -->
+    <div class="col-12 col-lg-5">
+        <div class="chart-card h-100">
+            <div class="chart-header">
+                <div>
+                    <div class="chart-title">Bookings by Bus Layout</div>
+                    <div class="chart-sub">Layout preference breakdown</div>
+                </div>
+            </div>
+            <div class="chart-body"><canvas id="pieChart" height="160"></canvas></div>
+        </div>
+    </div>
+</div>
+
+<!-- BOTTOM ROW: Recent Bookings + Upcoming Schedules -->
+<div class="row g-3">
+    <div class="col-12 col-xl-7">
+        <div class="chart-card">
+            <div class="chart-header mb-3">
+                <div>
+                    <div class="chart-title">Recent Bookings</div>
+                    <div class="chart-sub">Latest 8 reservations</div>
+                </div>
+                <a asp-action="ViewBookings" style="font-size:.8rem;color:#0f4c81;text-decoration:none;font-weight:600;">View All →</a>
+            </div>
+            <div style="overflow-x:auto;">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th><th>Passenger</th><th>Route</th><th>Date</th><th>Seat</th><th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (ViewBag.RecentBookings is List<BusSeatBooking.Models.Booking> recent && recent.Any())
+                        {
+                            foreach (var b in recent)
+                            {
+                                <tr>
+                                    <td><span style="font-weight:700;color:#0f4c81;">#@b.Id</span></td>
+                                    <td>@b.PassengerName</td>
+                                    <td style="max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">@b.Route</td>
+                                    <td>@b.TravelDate.ToString("MMM dd, yyyy")</td>
+                                    <td><span style="font-weight:700;">@b.SeatNumber</span></td>
+                                    <td>
+                                        @if (b.Status == "Cancelled")
+                                        { <span class="status-badge status-cancelled">Cancelled</span> }
+                                        else
+                                        { <span class="status-badge status-active">Active</span> }
+                                    </td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr><td colspan="6" class="text-center text-muted py-4">No bookings yet.</td></tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-xl-5">
+        <div class="chart-card h-100">
+            <div class="chart-header mb-3">
+                <div>
+                    <div class="chart-title">Upcoming Schedules</div>
+                    <div class="chart-sub">Next departures</div>
+                </div>
+                <a asp-action="ManageRoutes" style="font-size:.8rem;color:#0f4c81;text-decoration:none;font-weight:600;">Manage →</a>
+            </div>
+            <div style="padding:0 20px 20px;">
+                @if (ViewBag.UpcomingSchedules is List<BusSeatBooking.Models.BusSchedule> schedules && schedules.Any())
+                {
+                    foreach (var s in schedules)
+                    {
+                        <div style="display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #f1f5f9;">
+                            <div style="width:42px;height:42px;border-radius:10px;background:linear-gradient(135deg,#0f4c81,#00c896);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                                <i class="fa-solid fa-bus" style="color:#fff;font-size:.85rem;"></i>
+                            </div>
+                            <div style="flex:1;min-width:0;">
+                                <p style="margin:0;font-size:.85rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">@s.Route</p>
+                                <p style="margin:0;font-size:.75rem;color:#6b7280;">@s.TravelDate.ToString("ddd, MMM dd yyyy")</p>
+                            </div>
+                            <span style="background:#ede9fe;color:#7c3aed;font-size:.7rem;font-weight:700;padding:3px 10px;border-radius:999px;white-space:nowrap;">@s.BusLayout</span>
+                        </div>
+                    }
+                }
+                else
+                {
+                    <p class="text-muted text-center py-4" style="font-size:.875rem;">No upcoming schedules.</p>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script>
+    Chart.defaults.font.family = "'Plus Jakarta Sans', sans-serif";
+    Chart.defaults.color = '#6b7280';
+
+    const dayLabels  = @Html.Raw(ViewBag.ChartDayLabels   ?? "[]");
+    const dayData    = @Html.Raw(ViewBag.ChartDayData     ?? "[]");
+    const routeLabels= @Html.Raw(ViewBag.ChartRouteLabels ?? "[]");
+    const routeData  = @Html.Raw(ViewBag.ChartRouteData   ?? "[]");
+    const statusData = @Html.Raw(ViewBag.ChartStatusData  ?? "[0,0]");
+    const layoutLabels=@Html.Raw(ViewBag.ChartLayoutLabels?? "[]");
+    const layoutData = @Html.Raw(ViewBag.ChartLayoutData  ?? "[]");
+
+    // Line chart
+    new Chart(document.getElementById('lineChart'), {
+        type: 'line',
+        data: {
+            labels: dayLabels,
+            datasets: [{
+                label: 'Bookings',
+                data: dayData,
+                borderColor: '#00c896',
+                backgroundColor: 'rgba(0,200,150,.08)',
+                borderWidth: 2.5,
+                pointBackgroundColor: '#00c896',
+                pointRadius: 5,
+                pointHoverRadius: 7,
+                fill: true,
+                tension: 0.4
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: { legend: { display: false } },
+            scales: {
+                y: { beginAtZero: true, ticks: { stepSize: 1 }, grid: { color: '#f1f5f9' } },
+                x: { grid: { display: false } }
+            }
+        }
+    });
+
+    // Doughnut chart
+    new Chart(document.getElementById('doughnutChart'), {
+        type: 'doughnut',
+        data: {
+            labels: ['Active', 'Cancelled'],
+            datasets: [{
+                data: statusData,
+                backgroundColor: ['#00c896', '#ef4444'],
+                borderWidth: 0,
+                hoverOffset: 6
+            }]
+        },
+        options: {
+            responsive: true,
+            cutout: '72%',
+            plugins: {
+                legend: { display: false },
+                tooltip: { callbacks: { label: ctx => ` ${ctx.label}: ${ctx.parsed}` } }
+            }
+        }
+    });
+
+    // Bar chart
+    new Chart(document.getElementById('barChart'), {
+        type: 'bar',
+        data: {
+            labels: routeLabels,
+            datasets: [{
+                label: 'Bookings',
+                data: routeData,
+                backgroundColor: routeData.map((_, i) =>
+                    ['rgba(15,76,129,.85)','rgba(0,200,150,.85)','rgba(139,92,246,.85)','rgba(245,158,11,.85)','rgba(239,68,68,.85)','rgba(59,130,246,.85)'][i % 6]
+                ),
+                borderRadius: 8,
+                borderSkipped: false
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: { legend: { display: false } },
+            scales: {
+                y: { beginAtZero: true, ticks: { stepSize: 1 }, grid: { color: '#f1f5f9' } },
+                x: { grid: { display: false }, ticks: { maxRotation: 30, font: { size: 11 } } }
+            }
+        }
+    });
+
+    // Pie chart
+    new Chart(document.getElementById('pieChart'), {
+        type: 'pie',
+        data: {
+            labels: layoutLabels.length ? layoutLabels : ['No data'],
+            datasets: [{
+                data: layoutData.length ? layoutData : [1],
+                backgroundColor: ['#0f4c81','#00c896','#8b5cf6','#f59e0b'],
+                borderWidth: 2,
+                borderColor: '#fff',
+                hoverOffset: 6
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: { position: 'bottom', labels: { padding: 16, font: { size: 12 } } }
+            }
+        }
+    });
+</script>
+}
